@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lone Star Tan — Supply Order Form</title>
+<style>
+  :root{
+    --bronze:#b5742a; --bronze-dark:#8a560f; --bronze-light:#e7c79a;
+    --bg:#faf6f0; --card:#ffffff; --ink:#2b2118; --muted:#8a7c6c;
+    --line:#e7ddcf; --accent:#1f7a4d; --accent-bg:#e9f5ee; --danger:#b23a2e;
+    --shadow:0 1px 3px rgba(60,40,10,.08),0 6px 18px rgba(60,40,10,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.45;-webkit-font-smoothing:antialiased}
+
+  /* ---------- Top bar ---------- */
+  header.topbar{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,#fff,#fdfaf4);
+    border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+  .topbar-inner{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .brand .star{width:34px;height:34px;flex:none;border-radius:9px;background:linear-gradient(135deg,var(--bronze),var(--bronze-dark));
+    display:grid;place-items:center;color:#fff;font-size:20px;box-shadow:inset 0 -2px 6px rgba(0,0,0,.15)}
+  .brand h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.2px;white-space:nowrap}
+  .brand .sub{font-size:11.5px;color:var(--muted);margin-top:-2px}
+  .topbar .spacer{flex:1}
+  .counter{font-size:13px;color:var(--muted);background:#fff;border:1px solid var(--line);
+    border-radius:999px;padding:5px 12px;white-space:nowrap}
+  .counter b{color:var(--bronze-dark)}
+  .search{flex:1 1 200px;max-width:340px;position:relative}
+  .search input{width:100%;padding:8px 12px 8px 32px;border:1px solid var(--line);border-radius:999px;
+    font-size:14px;background:#fff}
+  .search::before{content:"🔍";position:absolute;left:11px;top:7px;font-size:13px;opacity:.5}
+
+  nav.sections{max-width:1080px;margin:0 auto;padding:0 16px 8px;display:flex;gap:6px;overflow-x:auto}
+  nav.sections a{flex:none;font-size:12.5px;text-decoration:none;color:var(--bronze-dark);
+    background:#fff;border:1px solid var(--line);padding:5px 11px;border-radius:999px;white-space:nowrap}
+  nav.sections a:hover{background:var(--bronze-light)}
+
+  main{max-width:1080px;margin:0 auto;padding:18px 16px 120px}
+
+  /* ---------- Header info card ---------- */
+  .info{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow);margin-bottom:18px}
+  .info .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+  .field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
+  .field input{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;font-size:14px;background:#fff}
+  .field input:focus,.field textarea:focus,.cell input:focus{outline:2px solid var(--bronze-light);border-color:var(--bronze)}
+  .field .req{color:var(--danger)}
+  .info-note{font-size:12.5px;color:var(--muted);margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+  .info-note b{color:var(--bronze-dark)}
+
+  /* ---------- Category cards ---------- */
+  .cat{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden}
+  .cat > summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:10px;
+    background:linear-gradient(180deg,#fffdf8,#fbf4e9);border-bottom:1px solid transparent}
+  .cat[open] > summary{border-bottom-color:var(--line)}
+  .cat > summary::-webkit-details-marker{display:none}
+  .cat > summary .chev{transition:transform .15s;color:var(--bronze);font-size:13px}
+  .cat[open] > summary .chev{transform:rotate(90deg)}
+  .cat > summary h2{font-size:15px;margin:0;font-weight:700;flex:1}
+  .cat > summary .badge{font-size:11.5px;color:var(--bronze-dark);background:var(--bronze-light);
+    border-radius:999px;padding:2px 9px;font-weight:600;visibility:hidden}
+  .cat > summary .badge.on{visibility:visible}
+  .cat-body{padding:6px 8px 10px}
+  .subhead{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--bronze-dark);
+    padding:12px 10px 4px}
+
+  /* ---------- Item rows ---------- */
+  .row{display:grid;align-items:center;gap:10px;padding:7px 10px;border-radius:9px}
+  .row:hover{background:#fcf8f1}
+  .row.has-val{background:var(--accent-bg)}
+  .row .name{min-width:0}
+  .row .name .n{font-size:14px;font-weight:500}
+  .row .name .pack{font-size:11.5px;color:var(--muted)}
+  .cell label{display:block;font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;margin-bottom:2px}
+  .cell input{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:#fff;text-align:center}
+  .cell.notes input{text-align:left}
+  .cell.qty input{font-weight:600}
+  /* column templates */
+  .row.order      {grid-template-columns:1fr 90px}
+  .row.onhand     {grid-template-columns:1fr 110px 90px}
+  .row.notes      {grid-template-columns:1.3fr 1.2fr 110px 90px}
+  .row.desc       {grid-template-columns:1fr 90px}
+  .colhead{display:grid;align-items:end;gap:10px;padding:2px 10px 4px;font-size:10px;font-weight:700;
+    text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+  .colhead.order  {grid-template-columns:1fr 90px}
+  .colhead.onhand {grid-template-columns:1fr 110px 90px}
+  .colhead.notes  {grid-template-columns:1.3fr 1.2fr 110px 90px}
+  .colhead.desc   {grid-template-columns:1fr 90px}
+  .colhead span{text-align:center}
+  .colhead span:first-child{text-align:left}
+
+  /* ---------- Action bar ---------- */
+  .actionbar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(255,255,255,.96);
+    backdrop-filter:blur(6px);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(60,40,10,.07)}
+  .actionbar-inner{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .actionbar .summary{font-size:13px;color:var(--muted);margin-right:auto}
+  .actionbar .summary b{color:var(--bronze-dark)}
+  button.btn{font-size:13.5px;font-weight:600;border-radius:10px;padding:10px 15px;border:1px solid var(--line);
+    background:#fff;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+  button.btn:hover{border-color:var(--bronze)}
+  button.btn.primary{background:linear-gradient(135deg,var(--bronze),var(--bronze-dark));color:#fff;border:none}
+  button.btn.primary:hover{filter:brightness(1.05)}
+  button.btn.ghost{background:transparent}
+
+  .toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);opacity:0;
+    background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;z-index:100;
+    transition:opacity .2s,transform .2s;pointer-events:none;box-shadow:var(--shadow)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .hidden{display:none !important}
+
+  @media(max-width:620px){
+    .brand .sub{display:none}
+    .row.order,.row.desc,.colhead.order,.colhead.desc{grid-template-columns:1fr 72px}
+    .row.onhand,.colhead.onhand{grid-template-columns:1fr 80px 72px}
+    .row.notes,.colhead.notes{grid-template-columns:1fr 1fr;grid-auto-rows:auto}
+    .row.notes .name{grid-column:1 / -1}
+    .actionbar .summary{flex-basis:100%;margin-bottom:4px}
+  }
+
+  /* ---------- Print ---------- */
+  @media print{
+    header.topbar,nav.sections,.actionbar,.search,.info-actions,.cell label,.colhead{display:none !important}
+    body{background:#fff}
+    main{padding:0;max-width:100%}
+    .cat{box-shadow:none;border:1px solid #ccc;break-inside:avoid;page-break-inside:avoid}
+    .cat[open] > summary,.cat > summary{background:#f2f2f2}
+    .cat:not([open]) .cat-body{display:block !important} /* expand all on print */
+    .row{break-inside:avoid}
+    .print-only{display:block !important}
+  }
+  .print-only{display:none}
+  .print-head{text-align:center;margin-bottom:10px}
+  .print-head h1{margin:0;font-size:20px}
+  .print-head .meta{font-size:13px;color:#444}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="star">★</div>
+      <div>
+        <h1>Lone Star Tan — Supply Order</h1>
+        <div class="sub">Monthly product order &amp; stock balancing form</div>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <div class="counter" id="counter"><b>0</b> items · <b>0</b> qty</div>
+    <div class="search"><input id="search" type="search" placeholder="Search items…" autocomplete="off"></div>
+  </div>
+  <nav class="sections" id="nav"></nav>
+</header>
+
+<main>
+  <div class="print-only print-head">
+    <h1>Lone Star Tan — Supply Order</h1>
+    <div class="meta" id="printMeta"></div>
+  </div>
+
+  <!-- Order info -->
+  <section class="info">
+    <div class="grid">
+      <div class="field"><label>Salon Code <span class="req">*</span></label>
+        <input id="salon" placeholder="e.g. AUS001" autocomplete="off"></div>
+      <div class="field"><label>Completed By</label>
+        <input id="completedBy" placeholder="Your name" autocomplete="off"></div>
+      <div class="field"><label>Date</label>
+        <input id="date" type="date"></div>
+      <div class="field"><label>District Manager Email (cc)</label>
+        <input id="dmEmail" type="email" placeholder="dm@lonestarmgt.com" autocomplete="off"></div>
+    </div>
+    <div class="info-note">
+      Email order forms to <b>orders@lonestarmgt.com</b> and cc your DM.&nbsp;
+      <b>Toilet paper:</b> note <b>“Sofidel”</b> (box of 96) or <b>“Jumbo”</b> (coreless, case of 6) in Notes.&nbsp;
+      <b>Sunless backstock</b> should be rotated so soonest-expiring products are used first.
+    </div>
+  </section>
+
+  <div id="form"></div>
+</main>
+
+<!-- Action bar -->
+<div class="actionbar">
+  <div class="actionbar-inner">
+    <div class="summary" id="actionSummary">Nothing ordered yet</div>
+    <button class="btn ghost" id="btnClear">🗑 Clear</button>
+    <button class="btn" id="btnPrint">🖨 Print / PDF</button>
+    <button class="btn" id="btnCopy">📋 Copy Summary</button>
+    <button class="btn" id="btnCsv">⬇ Download CSV</button>
+    <button class="btn primary" id="btnEmail">✉ Email Order</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   FORM DEFINITION  (transcribed from ORDER FORM MAY 2026.pdf)
+   cols:  order | onhand | notes | desc
+   ============================================================ */
+const FORM = [
+  { id:"tanning", title:"Tanning & Wellness Room Supplies", cols:"order", groups:[
+    { name:"Equipment / Room Supplies", items:[
+      {name:"Bed Goggles (no string)"},
+      {name:"Standup Goggles (strings)"},
+      {name:"Clear Goglers (Sunless)"},
+      {name:"Red Light Goggles"},
+      {name:"Nose Filters"},
+    ]},
+    { name:"KBL Beds", items:[
+      {name:"KBL Aquamist Gallon"},
+      {name:"KBL K11 Aquacool"},
+      {name:"KBL Aroma Daydream"},
+      {name:"KBL Aroma Sunrise"},
+      {name:"P9 Aroma"},
+      {name:"KBL Mist Wrench"},
+    ]},
+    { name:"Ergoline Beds", items:[
+      {name:"Aquamist, 1.6 Gal"},
+      {name:"Aroma, “Cabin”"},
+      {name:"Aroma, “Relax”"},
+      {name:"Aroma, “Vital”"},
+      {name:"Vinegar"},
+      {name:"Distilled Water"},
+      {name:"Sunless Room Mat"},
+    ]},
+  ]},
+
+  { id:"sanitizer", title:"Sanitizer / Cleaner Orders", cols:"onhand", groups:[
+    { name:"3M Supplies", items:[
+      {name:"3M Bed Sanitizer (23L)"},
+      {name:"3M Floor Cleaner (5H)"},
+      {name:"3M Glass Cleaner (1L)"},
+    ]},
+    { name:"Cleaning Solutions", items:[
+      {name:"Fabuloso"},
+      {name:"Pine-Sol"},
+      {name:"Trigger Sprayer (Zep)"},
+      {name:"Spray Bottles (bottle only)"},
+      {name:"pH Test Strips"},
+      {name:"Quat Disinfectant Label"},
+      {name:"Quat Disinfectant Label (2)"},
+      {name:"Quat Sanitizer Label"},
+      {name:"Glass Cleaner Label"},
+      {name:"Bleach Tabs (Sunless booth)"},
+      {name:"Scrubbing Bubbles"},
+      {name:"Laundry Bleach"},
+      {name:"Laundry Detergent"},
+      {name:"Toilet Cleaner"},
+      {name:"Trash Bags 30–40 Gal"},
+      {name:"Trash Bags 20–30 Gal"},
+    ]},
+  ]},
+
+  { id:"top", title:"Top Supply Items", cols:"notes", items:[
+    {name:"Haircaps"},
+    {name:"Pens"},
+    {name:"Lip Balm"},
+    {name:"Tissues"},
+    {name:"Q-Tips"},
+    {name:"Baby Wipes"},
+    {name:"Deodorant"},
+    {name:"Disinfectant Spray / Wipes"},
+    {name:"Hair Spray"},
+    {name:"Hair Ties"},
+    {name:"Hand Sanitizer", note:"wall-mount refill or bottle"},
+    {name:"Paper Towels", note:"sunless rooms / bathrooms"},
+    {name:"Water"},
+    {name:"Shoe Covers"},
+    {name:"Toner", note:"include printer model + toner info"},
+    {name:"Toilet Paper *", note:"Sofidel (96) or Jumbo (case of 6)"},
+    {name:"VersaPro Bronze"},
+    {name:"VersaPro Clear"},
+    {name:"VersaPro Catalina"},
+    {name:"VersaPro Moist"},
+    {name:"VersaPro"},
+  ]},
+
+  { id:"general", title:"General / Office Supplies", cols:"order", items:[
+    {name:"3 Hole Punch", pack:"each"},
+    {name:"Closeout Binder", pack:"each"},
+    {name:"Daily Dividers", pack:"each"},
+    {name:"Dry Erase Markers", pack:"4 per set"},
+    {name:"Envelopes (10¼ x 13)", pack:"100/pk"},
+    {name:"Envelopes (Business #10)", pack:"500/box"},
+    {name:"Highlighters", pack:"4 color set"},
+    {name:"Legal Pads", pack:"1 dz/pkg"},
+    {name:"Monthly Dividers", pack:"1yr per set"},
+    {name:"Paper Clips", pack:"100/box"},
+    {name:"Post It Notes", pack:"5/pk"},
+    {name:"Rubber Bands", pack:"1/4 lb box"},
+    {name:"Scissors", pack:"each"},
+    {name:"Staple Remover", pack:"5000/box"},
+    {name:"Staples", pack:"each"},
+    {name:"Stapler", pack:"each"},
+    {name:"Sticky Notes", pack:"each"},
+    {name:"Tape (small dispenser rolls)", pack:"each"},
+    {name:"Tape (box tape, wide roll)", pack:"each"},
+    {name:"White Out", pack:"each"},
+    {name:"Printer Paper", pack:"10 rms/case"},
+  ]},
+
+  { id:"facility", title:"Facility Supplies", cols:"order", items:[
+    {name:"Cotton Balls", pack:"200/bag"},
+    {name:"Bucket, Plain, General Purpose", pack:"each"},
+    {name:"D-Cell Batteries (for enMotion)", pack:"8-Pack"},
+    {name:"Duster", pack:"each"},
+    {name:"Gloves Disposable Large", pack:"100/pck"},
+    {name:"Gloves Disposable Medium", pack:"100/pck"},
+    {name:"Gloves Disposable Small", pack:"100/pck"},
+    {name:"GOJO Foam Soap", pack:"3/case"},
+    {name:"Handle, Mop", pack:"each"},
+    {name:"Handle, Wood, Threaded", pack:"each"},
+    {name:"Magic Erase", pack:"4/bx"},
+    {name:"Mop Head", pack:"each"},
+    {name:"Powder Cleaner", pack:"21 oz can"},
+    {name:"Push Broom (Fine Floors)", pack:"each"},
+    {name:"Utility Scrub Brush", pack:"each"},
+  ]},
+
+  { id:"seasonal", title:"Seasonal", cols:"onhand", items:[
+    {name:"Umbrellas"},
+    {name:"Ice Melt"},
+  ]},
+
+  { id:"dm", title:"District Manager In-Room Supply Orders", cols:"order", groups:[
+    { name:"Wellness / Sunless Rooms", items:[
+      {name:"Sunless Bed Tents"},
+      {name:"Goggle Signs (“Please do not throw…”)"},
+      {name:"Robes"},
+      {name:"Towels"},
+    ]},
+    { name:"Other Room Signs / Supply Orders (please describe)", cols:"desc", rows:4 },
+  ]},
+
+  { id:"writein", title:"Other Write-In Orders", cols:"desc", rows:6 },
+];
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+const $ = (s,el=document)=>el.querySelector(s);
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"");
+const COLDEFS = {
+  order:  {labels:["Item","Order Qty"]},
+  onhand: {labels:["Item","On Hand","Order Qty"]},
+  notes:  {labels:["Item","Notes / Description","On Hand","Order Qty"]},
+  desc:   {labels:["Description","Order Qty"]},
+};
+
+const formEl = $("#form"), navEl = $("#nav");
+let allRowEls = [];   // {el, item} for search
+
+function makeNumInput(kind,id){
+  const i=document.createElement("input");
+  i.dataset.k=kind; i.dataset.id=id;
+  i.inputMode="numeric"; i.autocomplete="off";
+  i.addEventListener("input",onInput);
+  return i;
+}
+function makeTextInput(kind,id,placeholder){
+  const i=document.createElement("input");
+  i.type="text"; i.dataset.k=kind; i.dataset.id=id; i.autocomplete="off";
+  if(placeholder) i.placeholder=placeholder;
+  i.addEventListener("input",onInput);
+  return i;
+}
+
+function renderItemRow(item, cols, catTitle, groupName){
+  const row=document.createElement("div");
+  row.className="row "+cols;
+  const id = item._id;
+
+  const nameWrap=document.createElement("div"); nameWrap.className="name";
+  if(cols==="desc"){
+    // description row: free text + qty
+    const desc=makeTextInput("desc",id,item.placeholder||"Write-in item / description…");
+    const cellD=document.createElement("div"); cellD.className="cell notes"; cellD.appendChild(desc);
+    row.appendChild(cellD);
+  } else {
+    const n=document.createElement("div"); n.className="n"; n.textContent=item.name; nameWrap.appendChild(n);
+    const packTxt=[item.pack,item.note].filter(Boolean).join(" · ");
+    if(packTxt){const p=document.createElement("div");p.className="pack";p.textContent=packTxt;nameWrap.appendChild(p);}
+    row.appendChild(nameWrap);
+  }
+
+  if(cols==="notes"){
+    const cN=document.createElement("div");cN.className="cell notes";
+    cN.appendChild(makeTextInput("notes",id,"Notes…")); row.appendChild(cN);
+  }
+  if(cols==="onhand"||cols==="notes"){
+    const cH=document.createElement("div");cH.className="cell";
+    cH.appendChild(makeNumInput("onhand",id)); row.appendChild(cH);
+  }
+  // qty (all variants have it)
+  const cQ=document.createElement("div");cQ.className="cell qty";
+  cQ.appendChild(makeNumInput("qty",id)); row.appendChild(cQ);
+
+  allRowEls.push({el:row,item,catTitle,groupName});
+  return row;
+}
+
+function renderColHead(cols){
+  const h=document.createElement("div"); h.className="colhead "+cols;
+  COLDEFS[cols].labels.forEach(l=>{const s=document.createElement("span");s.textContent=l;h.appendChild(s);});
+  return h;
+}
+
+function buildItems(items, cols, catId, catTitle, groupName){
+  items.forEach((it,idx)=>{
+    it._id = catId+"__"+(groupName?slug(groupName)+"__":"")+(it.name?slug(it.name):"row"+idx);
+    it._cols = it.cols||cols;
+  });
+}
+
+let idCounter=0;
+FORM.forEach(cat=>{
+  const det=document.createElement("details"); det.className="cat"; det.id="cat-"+cat.id; det.open=true;
+  const sum=document.createElement("summary");
+  sum.innerHTML=`<span class="chev">▶</span><h2>${cat.title}</h2><span class="badge" data-badge="${cat.id}"></span>`;
+  det.appendChild(sum);
+  const body=document.createElement("div"); body.className="cat-body";
+
+  const renderGroup=(items,cols,groupName)=>{
+    if(groupName){const sh=document.createElement("div");sh.className="subhead";sh.textContent=groupName;body.appendChild(sh);}
+    body.appendChild(renderColHead(cols));
+    buildItems(items,cols,cat.id,cat.title,groupName);
+    items.forEach(it=>body.appendChild(renderItemRow(it,it._cols,cat.title,groupName)));
+  };
+
+  if(cat.groups){
+    cat.groups.forEach(g=>{
+      const gcols=g.cols||cat.cols;
+      if(g.items){ renderGroup(g.items,gcols,g.name); }
+      else if(g.rows){
+        const items=Array.from({length:g.rows},()=>({name:""}));
+        renderGroup(items,gcols,g.name);
+      }
+    });
+  } else if(cat.items){
+    renderGroup(cat.items,cat.cols,null);
+  } else if(cat.rows){
+    const items=Array.from({length:cat.rows},()=>({name:""}));
+    renderGroup(items,cat.cols,null);
+  }
+
+  det.appendChild(body); formEl.appendChild(det);
+
+  const a=document.createElement("a"); a.href="#cat-"+cat.id; a.textContent=cat.title;
+  a.addEventListener("click",e=>{det.open=true;});
+  navEl.appendChild(a);
+});
+
+/* ============================================================
+   STATE / AUTOSAVE
+   ============================================================ */
+const LS_KEY="lst-order-form-v1";
+const headerEls={salon:$("#salon"),completedBy:$("#completedBy"),date:$("#date"),dmEmail:$("#dmEmail")};
+
+function todayISO(){ const d=new Date(); const o=d.getTimezoneOffset(); return new Date(d-o*60000).toISOString().slice(0,10); }
+
+function collect(){
+  const state={header:{},inputs:{}};
+  for(const k in headerEls) state.header[k]=headerEls[k].value;
+  document.querySelectorAll("[data-k]").forEach(inp=>{
+    if(inp.value!=="") state.inputs[inp.dataset.k+"|"+inp.dataset.id]=inp.value;
+  });
+  return state;
+}
+function save(){ try{localStorage.setItem(LS_KEY,JSON.stringify(collect()));}catch(e){} }
+function load(){
+  let s; try{s=JSON.parse(localStorage.getItem(LS_KEY));}catch(e){}
+  if(!s){ headerEls.date.value=todayISO(); return; }
+  for(const k in headerEls) if(s.header&&s.header[k]!=null) headerEls[k].value=s.header[k];
+  if(!headerEls.date.value) headerEls.date.value=todayISO();
+  if(s.inputs) for(const key in s.inputs){
+    const [k,id]=key.split("|");
+    const inp=document.querySelector(`[data-k="${k}"][data-id="${CSS.escape(id)}"]`);
+    if(inp) inp.value=s.inputs[key];
+  }
+}
+
+function onInput(e){ if(e&&e.target) markRow(e.target.closest(".row")); save(); refreshCounts(); }
+Object.values(headerEls).forEach(el=>el.addEventListener("input",save));
+
+function markRow(row){
+  if(!row) return;
+  const has=[...row.querySelectorAll("[data-k]")].some(i=>i.value.trim()!=="");
+  row.classList.toggle("has-val",has);
+}
+
+/* ============================================================
+   GATHER ORDER  -> array of line objects
+   ============================================================ */
+function gatherLines(){
+  const lines=[]; const byCat={};
+  allRowEls.forEach(({item,catTitle,groupName})=>{
+    const id=item._id, cols=item._cols;
+    const get=k=>{const i=document.querySelector(`[data-k="${k}"][data-id="${CSS.escape(id)}"]`);return i?i.value.trim():"";};
+    const qty=get("qty"), onhand=get("onhand"), notes=cols==="notes"?get("notes"):"", desc=cols==="desc"?get("desc"):"";
+    const name=item.name||desc;
+    const ordered = qty!=="" && Number(qty)!==0;
+    const hasOnHand = onhand!=="";
+    if(!ordered && !hasOnHand && !(cols==="desc"&&desc!=="")) return;
+    if(cols==="desc" && desc==="" ) return;
+    const line={category:catTitle,group:groupName||"",item:name,pack:item.pack||"",
+                onhand,qty:qty||(cols==="desc"?qty:""),notes:notes||"",ordered};
+    lines.push(line);
+    (byCat[catTitle]=byCat[catTitle]||[]).push(line);
+  });
+  return {lines,byCat};
+}
+
+/* ============================================================
+   COUNTS
+   ============================================================ */
+function refreshCounts(){
+  let items=0,qtySum=0; const catCounts={};
+  allRowEls.forEach(({item,catTitle})=>{
+    const id=item._id;
+    const q=document.querySelector(`[data-k="qty"][data-id="${CSS.escape(id)}"]`);
+    if(q&&q.value.trim()!==""&&Number(q.value)!==0){
+      items++; qtySum+=Number(q.value)||0;
+      const catId=FORM.find(c=>c.title===catTitle).id;
+      catCounts[catId]=(catCounts[catId]||0)+1;
+    }
+  });
+  $("#counter").innerHTML=`<b>${items}</b> items · <b>${qtySum}</b> qty`;
+  $("#actionSummary").innerHTML = items? `<b>${items}</b> item${items>1?"s":""} ordered · <b>${qtySum}</b> total qty`:"Nothing ordered yet";
+  document.querySelectorAll("[data-badge]").forEach(b=>{
+    const c=catCounts[b.dataset.badge];
+    if(c){b.textContent=c+" ordered";b.classList.add("on");}else b.classList.remove("on");
+  });
+}
+
+/* ============================================================
+   SEARCH
+   ============================================================ */
+$("#search").addEventListener("input",e=>{
+  const q=e.target.value.trim().toLowerCase();
+  allRowEls.forEach(({el,item})=>{
+    const txt=(item.name||"write-in").toLowerCase();
+    el.classList.toggle("hidden", q!=="" && !txt.includes(q));
+  });
+  // hide empty categories + colheads when searching
+  document.querySelectorAll(".cat").forEach(cat=>{
+    const anyVisible=[...cat.querySelectorAll(".row")].some(r=>!r.classList.contains("hidden"));
+    cat.classList.toggle("hidden", q!=="" && !anyVisible);
+    if(q!=="") cat.open=true;
+  });
+});
+
+/* ============================================================
+   EXPORTS
+   ============================================================ */
+function ctx(){
+  return {salon:headerEls.salon.value.trim(),completedBy:headerEls.completedBy.value.trim(),
+          date:headerEls.date.value,dmEmail:headerEls.dmEmail.value.trim()};
+}
+function validate(lines){
+  const c=ctx();
+  if(!c.salon){ toast("⚠ Enter a Salon Code first"); headerEls.salon.focus(); return false; }
+  if(!lines.some(l=>l.ordered)){ toast("⚠ No items ordered yet"); return false; }
+  return true;
+}
+function csvCell(v){ v=(v==null?"":String(v)); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }
+
+function downloadCSV(){
+  const {lines}=gatherLines();
+  if(!validate(lines)) return;
+  const c=ctx();
+  const head=["Salon","Date","Completed By","Category","Group","Item","Pack Size","On Hand","Order Qty","Notes"];
+  const rows=[head.map(csvCell).join(",")];
+  lines.forEach(l=>rows.push([c.salon,c.date,c.completedBy,l.category,l.group,l.item,l.pack,l.onhand,l.qty,l.notes].map(csvCell).join(",")));
+  const blob=new Blob(["﻿"+rows.join("\r\n")],{type:"text/csv;charset=utf-8;"});
+  triggerDownload(blob, `LST-order-${(c.salon||"NA").replace(/[^A-Za-z0-9]/g,"")}-${c.date||todayISO()}.csv`);
+  toast("✓ CSV downloaded");
+}
+function triggerDownload(blob,name){
+  const url=URL.createObjectURL(blob); const a=document.createElement("a");
+  a.href=url; a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},500);
+}
+
+function buildSummaryText(){
+  const {byCat}=gatherLines(); const c=ctx(); const L=[];
+  L.push("LONE STAR TAN — SUPPLY ORDER");
+  L.push("Salon: "+(c.salon||"—")+"   Date: "+(c.date||"—"));
+  if(c.completedBy) L.push("Completed by: "+c.completedBy);
+  L.push("");
+  Object.keys(byCat).forEach(cat=>{
+    const ordered=byCat[cat].filter(l=>l.ordered);
+    if(!ordered.length) return;
+    L.push("== "+cat.toUpperCase()+" ==");
+    ordered.forEach(l=>{
+      let line="  • "+l.item+" — Qty "+(l.qty||"?");
+      if(l.onhand!=="") line+=" (on hand "+l.onhand+")";
+      if(l.notes) line+="  ["+l.notes+"]";
+      L.push(line);
+    });
+    L.push("");
+  });
+  L.push("— Please attach the downloaded CSV to this email for stock-balancing. —");
+  return L.join("\n");
+}
+
+function emailOrder(){
+  const {lines}=gatherLines();
+  if(!validate(lines)) return;
+  const c=ctx();
+  const subject=`Supply Order — ${c.salon} — ${c.date||todayISO()}`;
+  const body=buildSummaryText();
+  let href="mailto:orders@lonestarmgt.com";
+  const params=[];
+  if(c.dmEmail) params.push("cc="+encodeURIComponent(c.dmEmail));
+  params.push("subject="+encodeURIComponent(subject));
+  params.push("body="+encodeURIComponent(body));
+  href+="?"+params.join("&");
+  if(href.length>1900){
+    copyText(body); toast("Order copied — opening blank email (order was too long for the link)");
+    window.location.href="mailto:orders@lonestarmgt.com?"+(c.dmEmail?"cc="+encodeURIComponent(c.dmEmail)+"&":"")+"subject="+encodeURIComponent(subject);
+  } else {
+    window.location.href=href; toast("✓ Opening your email app…");
+  }
+}
+
+function copyText(t){
+  if(navigator.clipboard&&navigator.clipboard.writeText) return navigator.clipboard.writeText(t).catch(()=>fallbackCopy(t));
+  fallbackCopy(t);
+}
+function fallbackCopy(t){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(e){}ta.remove();}
+
+function copySummary(){
+  const {lines}=gatherLines();
+  if(!validate(lines)) return;
+  copyText(buildSummaryText()); toast("✓ Summary copied to clipboard");
+}
+
+function printOrder(){
+  const c=ctx();
+  $("#printMeta").textContent=`Salon: ${c.salon||"—"}   |   Date: ${c.date||"—"}   |   Completed by: ${c.completedBy||"—"}`;
+  window.print();
+}
+
+function clearForm(){
+  if(!confirm("Clear all entries? This cannot be undone.")) return;
+  document.querySelectorAll("[data-k]").forEach(i=>i.value="");
+  headerEls.completedBy.value=""; headerEls.salon.value=""; headerEls.dmEmail.value="";
+  headerEls.date.value=todayISO();
+  localStorage.removeItem(LS_KEY);
+  document.querySelectorAll(".row.has-val").forEach(r=>r.classList.remove("has-val"));
+  refreshCounts(); toast("Form cleared");
+}
+
+/* ============================================================
+   TOAST + WIRING
+   ============================================================ */
+let toastT;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2600);}
+
+$("#btnCsv").addEventListener("click",downloadCSV);
+$("#btnEmail").addEventListener("click",emailOrder);
+$("#btnCopy").addEventListener("click",copySummary);
+$("#btnPrint").addEventListener("click",printOrder);
+$("#btnClear").addEventListener("click",clearForm);
+
+/* init */
+load();
+document.querySelectorAll(".row").forEach(markRow);
+refreshCounts();
+</script>
+</body>
+</html>
